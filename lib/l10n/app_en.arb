@@ -78,5 +78,7 @@
   "mb": "MB",
   "gb": "GB",
   "tb" : "TB",
-  "ofLabel": "of"
+  "ofLabel": "of",
+  "edit": "Edit",
+  "save": "Save"
 }

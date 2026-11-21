@@ -227,4 +227,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get ofLabel => 'از';
+
+  @override
+  String get edit => 'ویرایش';
+
+  @override
+  String get save => 'ذخیره';
 }

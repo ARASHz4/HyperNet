@@ -214,6 +214,64 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       await LocalStorage().deleteSubscription(event.url);
     });
 
+    on<EditSubscription>((event, emit) async {
+      if (state is! HomeLoaded) return;
+
+      final currentState = state as HomeLoaded;
+
+      navigatorKey.currentContext?.showLoading();
+
+      try {
+        final response = await HttpSubscription().getSubscription(subscriptionUrl: event.newUrl);
+
+        await response.when(
+          success: (subscription) async {
+            // Delete old subscription
+            await LocalStorage().deleteSubscription(event.oldUrl);
+
+            // Save new subscription
+            await LocalStorage().saveSubscription(subscription);
+
+            emit(currentState.copyWith(
+              subscriptions: currentState.subscriptions
+                  .map((s) => s.url == event.oldUrl ? subscription : s)
+                  .toList(),
+              selectedConfig: currentState.selectedConfig?.url == event.oldUrl
+                  ? subscription.configs.firstOrNull
+                  : currentState.selectedConfig,
+            ));
+
+            // Update selected config URL in preferences if it was the edited one
+            final savedUrl = await Preferences.selectedConfigUrl();
+            if (savedUrl == event.oldUrl) {
+              await Preferences.setSelectedConfigUrl(subscription.configs.firstOrNull?.url);
+            }
+          },
+          failure: (error) async {
+            if (kDebugMode) {
+              print("edit subscription failed $error");
+            }
+
+            final context = navigatorKey.currentContext;
+            if (context != null && context.mounted) {
+              context.showError(message: error.displayMessage());
+            }
+          },
+        );
+      } catch (e) {
+        if (kDebugMode) {
+          print("edit subscription exception $e");
+        }
+
+        final context = navigatorKey.currentContext;
+        if (context != null && context.mounted) {
+          context.showError(message: S.current.cannotConnectToServer);
+        }
+      } finally {
+        navigatorKey.currentContext?.dismissLoading();
+      }
+    });
+
     on<SubscriptionRefreshed>((event, emit) {
       if (state is! HomeLoaded) return;
 

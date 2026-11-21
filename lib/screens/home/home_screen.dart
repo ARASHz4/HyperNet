@@ -697,9 +697,19 @@ class HomeScreen extends StatelessWidget {
                     context.read<HomeBloc>().add(RemoveSubscription(subscription.url));
                   } else if (value == 'share') {
                     showShareQrCodeDialog(context, subscription.url);
+                  } else if (value == 'edit') {
+                    _showEditSubscriptionDialog(context, subscription);
                   }
                 },
                 itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: ListTile(
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(l10n.edit),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
                   PopupMenuItem(
                     value: 'share',
                     child: ListTile(
@@ -1336,6 +1346,122 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEditSubscriptionDialog(BuildContext context, Subscription subscription) {
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    final subscriptionTextController = TextEditingController(text: subscription.url);
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet(
+      isScrollControlled: true,
+      context: context,
+      builder: (builderContext) {
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.edit_outlined, color: colorScheme.primary),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        l10n.edit,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Form(
+                    key: formKey,
+                    child: TextFormField(
+                      controller: subscriptionTextController,
+                      decoration: InputDecoration(
+                        labelText: l10n.url,
+                        hintText: 'https://...',
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: l10n.importFromClipboard,
+                              onPressed: () async {
+                                final text = await importFromClipboard();
+                                if ((text ?? "").isNotEmpty) {
+                                  subscriptionTextController.text = text!;
+                                }
+                              },
+                              icon: const Icon(Icons.content_paste_rounded, size: 20),
+                            ),
+                            IconButton(
+                              tooltip: l10n.scanQrCode,
+                              onPressed: () async {
+                                final text = await scanSubscriptionQrCode(context);
+                                if (text != null) {
+                                  subscriptionTextController.text = text;
+                                }
+                              },
+                              icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+                            ),
+                          ],
+                        ),
+                      ),
+                      validator: (value) {
+                        if ((value ?? "").isEmpty) {
+                          return l10n.enterSubscriptionUrl;
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(builderContext),
+                          child: Text(l10n.cancel),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            if (formKey.currentState!.validate()) {
+                              Navigator.pop(builderContext);
+                              final newUrl = subscriptionTextController.text;
+                              if (newUrl != subscription.url) {
+                                context.read<HomeBloc>().add(EditSubscription(
+                                  oldUrl: subscription.url,
+                                  newUrl: newUrl,
+                                ));
+                              }
+                            }
+                          },
+                          child: Text(l10n.save),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },

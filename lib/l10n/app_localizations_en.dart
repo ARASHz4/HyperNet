@@ -228,4 +228,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ofLabel => 'of';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get save => 'Save';
 }

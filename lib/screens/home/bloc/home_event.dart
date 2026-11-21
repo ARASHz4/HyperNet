@@ -126,3 +126,13 @@ final class PingConfigs extends HomeEvent {
   @override
   List<Object?> get props => [configs];
 }
+
+final class EditSubscription extends HomeEvent {
+  final String oldUrl;
+  final String newUrl;
+
+  const EditSubscription({required this.oldUrl, required this.newUrl});
+
+  @override
+  List<Object?> get props => [oldUrl, newUrl];
+}
