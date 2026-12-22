@@ -23,7 +23,6 @@ class HttpSubscription extends BaseHttpClient {
       if (subscription != null) {
         return HttpSuccess(subscription);
       }
-
       return HttpFailure(HttpError.fromJSON(1001, null));
     }
 

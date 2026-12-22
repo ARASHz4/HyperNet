@@ -398,7 +398,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         add(SubscriptionRefreshed(url: url, subscription: subscription));
       },
       failure: (error) {
-
+        if (kDebugMode) {
+          print("refresh subscription failed $error");
+        }
       },
     );
   }
