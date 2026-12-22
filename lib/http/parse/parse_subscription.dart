@@ -99,10 +99,10 @@ class ParseSubscription {
 
     try {
       return FlutterVless.parseMany(trimmed);
-    } catch (ex) {
+    } catch (ex, stackTrace) {
       if (kDebugMode) {
-        print("parseMany failed (${ex.runtimeType}), falling back to "
-            "per-line parsing");
+        print("parseMany failed: $ex\n$stackTrace\n"
+            "falling back to per-line parsing");
       }
     }
 
