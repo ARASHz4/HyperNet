@@ -7,9 +7,6 @@ class ParseSubscription {
   Subscription? subscription({required String subscriptionUrl, required dynamic data, required Map<String, List<String>> headers}) {
     if (data is String) {
       final configs = _parseConfigs(data);
-      if (configs.isEmpty) {
-        return null;
-      }
 
       String? title;
       String? user;

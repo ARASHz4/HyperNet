@@ -46,12 +46,13 @@ void main() {
       expect(sub!.configs, hasLength(2));
     });
 
-    test('returns null for garbage instead of throwing', () {
+    test('returns a subscription with no configs for garbage instead of throwing', () {
       final sub = parser.subscription(
           subscriptionUrl: 'https://example.com/sub',
           data: 'hello world, not a subscription',
           headers: {});
-      expect(sub, isNull);
+      expect(sub, isNotNull);
+      expect(sub!.configs, isEmpty);
     });
   });
 }

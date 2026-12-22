@@ -95,12 +95,12 @@ void main() {
           containsAll(['good1', 'good2']));
     });
 
-    test('returns failure for a garbage payload', () async {
+    test('returns an empty subscription for a garbage payload', () async {
       final response = await client()
           .getSubscription(subscriptionUrl: '$baseUrl/sub/garbage');
 
-      expect(response, isA<HttpFailure>());
-      expect(response.error!.statusCode, 1001);
+      expect(response, isA<HttpSuccess>());
+      expect(response.data!.configs, isEmpty);
     });
 
     test('returns failure on HTTP 500', () async {
