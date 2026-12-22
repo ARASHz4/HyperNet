@@ -999,12 +999,13 @@ class HomeScreen extends StatelessWidget {
               if (subscription.usedBytes != null || subscription.totalBytes != null)
                 Flexible(
                   child: Text(
-                    '${_formatBytes(context, bytes: subscription.usedBytes ?? 0)} ${l10n.ofLabel} ${_formatBytes(context, bytes: subscription.totalBytes ?? 0)}',
+                    '${_formatBytes(context, bytes: subscription.usedBytes ?? 0)} ${l10n.ofLabel} ${(subscription.totalBytes == null || subscription.totalBytes == 0) ? l10n.unlimited : _formatBytes(context, bytes: subscription.totalBytes!)}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: (subscription.usedBytes != null &&
                               subscription.totalBytes != null &&
+                              subscription.totalBytes! > 0 &&
                               subscription.usedBytes! >= subscription.totalBytes!)
                           ? AppTheme.error
                           : colorScheme.onSurfaceVariant,

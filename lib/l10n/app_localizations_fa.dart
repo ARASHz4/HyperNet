@@ -233,4 +233,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get save => 'ذخیره';
+
+  @override
+  String get unlimited => 'نامحدود';
 }
